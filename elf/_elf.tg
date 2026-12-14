@@ -1,0 +1,83 @@
+"""ELF32 header and program-header parsing, little-endian: entry point and loadable (PT_LOAD)
+segments, for loading flat executables into emulated guest memory. ELF64 and big-endian files are
+not implemented; see docs/limitations.md.
+"""
+
+PT_LOAD: int = 1
+
+EM_RISCV: int = 243
+
+
+class Segment:
+    """One PT_LOAD program header. `data` holds the file's `filesz` bytes; the remaining
+    `mem_size - len(data)` bytes of guest memory (bss) are expected to already be zero."""
+
+    vaddr: u32
+    mem_size: u32
+    flags: u32
+    data: list[u8]
+
+    def __init__(self, vaddr: u32, mem_size: u32, flags: u32, data: list[u8]) -> None:
+        self.vaddr = vaddr
+        self.mem_size = mem_size
+        self.flags = flags
+        self.data = data
+
+
+class ElfFile:
+    """A parsed ELF32 file: its entry point, machine type (`e_machine`), and PT_LOAD segments in
+    program-header order."""
+
+    entry: u32
+    machine: int
+    segments: list[Segment]
+
+    def __init__(self, entry: u32, machine: int, segments: list[Segment]) -> None:
+        self.entry = entry
+        self.machine = machine
+        self.segments = segments
+
+
+def parse_elf32(data: list[u8]) -> ElfFile:
+    """Parse an ELF32, little-endian file.
+
+    Raises `ValueError` for a bad magic number, a non-ELF32 class, a non-little-endian file, or a
+    file too short to hold its own header. Does not validate every field of a well-formed-looking
+    header; see docs/limitations.md.
+    """
+    if len(data) < 52:
+        raise ValueError("not an ELF32 file: shorter than the ELF32 header (52 bytes)")
+    if int(data[0]) != 0x7f or int(data[1]) != 0x45 or int(data[2]) != 0x4c or int(data[3]) != 0x46:
+        raise ValueError("not an ELF file: bad e_ident magic")
+    ei_class: int = int(data[4])
+    if ei_class != 1:
+        raise ValueError("not an ELF32 file: EI_CLASS is not ELFCLASS32")
+    ei_data: int = int(data[5])
+    if ei_data != 1:
+        raise ValueError("not a little-endian ELF file: EI_DATA is not ELFDATA2LSB")
+
+    e_machine: int = data.read_u16_le(18)
+    e_entry: int = data.read_u32_le(24)
+    e_phoff: int = data.read_u32_le(28)
+    e_phentsize: int = data.read_u16_le(42)
+    e_phnum: int = data.read_u16_le(44)
+    if e_phnum > 0 and e_phoff + e_phnum * e_phentsize > len(data):
+        raise ValueError("not a well-formed ELF32 file: program header table runs past end of file")
+
+    segments: list[Segment] = []
+    i: int = 0
+    while i < e_phnum:
+        base: int = e_phoff + i * e_phentsize
+        p_type: int = data.read_u32_le(base)
+        if p_type == PT_LOAD:
+            p_offset: int = data.read_u32_le(base + 4)
+            p_vaddr: int = data.read_u32_le(base + 8)
+            p_filesz: int = data.read_u32_le(base + 16)
+            p_memsz: int = data.read_u32_le(base + 20)
+            p_flags: int = data.read_u32_le(base + 24)
+            segment_data: list[u8] = bytearray(p_filesz)
+            segment_data.copy_from(data, p_offset, 0, p_filesz)
+            segments.append(Segment(u32(p_vaddr), u32(p_memsz), u32(p_flags), segment_data))
+        i += 1
+
+    return ElfFile(u32(e_entry), e_machine, segments)

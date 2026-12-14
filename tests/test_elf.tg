@@ -1,0 +1,67 @@
+from elf import PT_LOAD, EM_RISCV, parse_elf32
+
+# Hand-built minimal ELF32 little-endian file: one PT_LOAD segment carrying a tiny RV32I program
+# (the same `addi x1,x0,5 ; ebreak` sequence used in tigr-daomaidbt's own docs).
+program: list[u8] = bytearray(8)
+program.write_u32_le(0, 0x00500093)    # addi x1, x0, 5
+program.write_u32_le(4, 0x00100073)    # ebreak
+
+phoff: int = 52
+phentsize: int = 32
+phnum: int = 1
+program_offset: int = phoff + phentsize * phnum
+
+file: list[u8] = bytearray(program_offset + len(program))
+
+file[0] = 0x7f
+file[1] = 0x45    # 'E'
+file[2] = 0x4c    # 'L'
+file[3] = 0x46    # 'F'
+file[4] = 1       # ELFCLASS32
+file[5] = 1       # ELFDATA2LSB
+file[6] = 1       # EI_VERSION
+
+file.write_u16_le(16, 2)                 # e_type: ET_EXEC
+file.write_u16_le(18, EM_RISCV)          # e_machine
+file.write_u32_le(20, 1)                 # e_version
+file.write_u32_le(24, 0)                 # e_entry: start of the loaded segment
+file.write_u32_le(28, phoff)             # e_phoff
+file.write_u32_le(32, 0)                 # e_shoff
+file.write_u32_le(36, 0)                 # e_flags
+file.write_u16_le(40, 52)                # e_ehsize
+file.write_u16_le(42, phentsize)         # e_phentsize
+file.write_u16_le(44, phnum)             # e_phnum
+file.write_u16_le(46, 0)                 # e_shentsize
+file.write_u16_le(48, 0)                 # e_shnum
+file.write_u16_le(50, 0)                 # e_shstrndx
+
+file.write_u32_le(phoff + 0, PT_LOAD)              # p_type
+file.write_u32_le(phoff + 4, program_offset)       # p_offset
+file.write_u32_le(phoff + 8, 0)                    # p_vaddr
+file.write_u32_le(phoff + 12, 0)                   # p_paddr
+file.write_u32_le(phoff + 16, len(program))        # p_filesz
+file.write_u32_le(phoff + 20, len(program))        # p_memsz
+file.write_u32_le(phoff + 24, 5)                   # p_flags: R+X
+file.write_u32_le(phoff + 28, 4)                   # p_align
+
+file.copy_from(program, 0, program_offset, len(program))
+
+elf = parse_elf32(file)
+assert int(elf.entry) == 0
+assert elf.machine == EM_RISCV
+assert len(elf.segments) == 1
+seg = elf.segments[0]
+assert int(seg.vaddr) == 0
+assert int(seg.mem_size) == len(program)
+assert len(seg.data) == len(program)
+assert seg.data.read_u32_le(0) == 0x00500093
+assert seg.data.read_u32_le(4) == 0x00100073
+
+ok: bool = False
+try:
+    parse_elf32(bytearray(4))
+except ValueError:
+    ok = True
+assert ok
+
+print("test_elf: ok")
