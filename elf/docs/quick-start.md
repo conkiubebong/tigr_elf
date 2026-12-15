@@ -1,7 +1,7 @@
 # Quick start
 
 ```sh
-daomai install tigr-elf
+daomai install tigr_elf
 ```
 
 ```tigr

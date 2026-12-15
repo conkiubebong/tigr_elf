@@ -2,7 +2,7 @@
 
 ## Capabilities
 
-Distribution `tigr-elf` exposes `import elf`.
+Distribution `tigr_elf` exposes `import elf`.
 
 | Capability | Public API | Verified targets |
 | --- | --- | --- |

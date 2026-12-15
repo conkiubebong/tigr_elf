@@ -1,4 +1,4 @@
-# tigr-elf
+# tigr_elf
 
 Parse ELF32 headers and program headers (little-endian): entry point and loadable (`PT_LOAD`)
 segments, for loading flat executables into emulated guest memory.
@@ -6,7 +6,7 @@ segments, for loading flat executables into emulated guest memory.
 ## Install
 
 ```sh
-daomai install tigr-elf
+daomai install tigr_elf
 ```
 
 ## Quick start
