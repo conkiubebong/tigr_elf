@@ -1,7 +1,7 @@
 {
   "name": "tigr_elf",
   "description": "Parse ELF32 headers and program headers (little-endian): entry point and loadable (PT_LOAD) segments, for loading flat executables into emulated guest memory.",
-  "latest": "v0.1.1",
+  "latest": "v0.2.0",
   "versions": {
     "v0.1.0": {
       "url": "https://github.com/conkiubebong/tigr-elf/releases/download/v0.1.0/tigr-elf-v0.1.0.zip",
@@ -12,6 +12,12 @@
     "v0.1.1": {
       "url": "https://github.com/conkiubebong/tigr_elf/releases/download/v0.1.1/tigr_elf-v0.1.1.zip",
       "sha256": "5db49c8a7961df14a95efdab7f537178087ae5fcfb998a9ffedc2d6da329a422",
+      "date": "2026-12-15",
+      "dependencies": {}
+    },
+    "v0.2.0": {
+      "url": "https://github.com/conkiubebong/tigr_elf/releases/download/v0.2.0/tigr_elf-v0.2.0.zip",
+      "sha256": "a78eb57658462be05a9c10deb8e53c55c5e005e173ad9ac0d842ff774543de95",
       "date": "2026-12-15",
       "dependencies": {}
     }
