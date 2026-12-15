@@ -4,8 +4,16 @@
   "summary": "Parses ELF32 little-endian headers and PT_LOAD program segments to load flat executables into emulated guest memory.",
   "domain": "data-formats",
   "use_when": "Read entry point and loadable segments of ELF32 files; no ELF64, sections or dynamic linking.",
-  "keywords": ["elf", "elf32", "executable", "program headers", "pt_load", "segments", "loader"],
-  "latest": "v0.2.0",
+  "keywords": [
+    "elf",
+    "elf32",
+    "executable",
+    "program headers",
+    "pt_load",
+    "segments",
+    "loader"
+  ],
+  "latest": "v0.2.1",
   "versions": {
     "v0.1.0": {
       "url": "https://github.com/conkiubebong/tigr-elf/releases/download/v0.1.0/tigr-elf-v0.1.0.zip",
@@ -21,6 +29,12 @@
     },
     "v0.2.0": {
       "url": "https://github.com/conkiubebong/tigr_elf/releases/download/v0.2.0/tigr_elf-v0.2.0.zip",
+      "sha256": "a78eb57658462be05a9c10deb8e53c55c5e005e173ad9ac0d842ff774543de95",
+      "date": "2026-12-15",
+      "dependencies": {}
+    },
+    "v0.2.1": {
+      "url": "https://github.com/conkiubebong/tigr_elf/releases/download/v0.2.1/tigr_elf-v0.2.1.zip",
       "sha256": "a78eb57658462be05a9c10deb8e53c55c5e005e173ad9ac0d842ff774543de95",
       "date": "2026-12-15",
       "dependencies": {}
