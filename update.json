@@ -1,6 +1,10 @@
 {
   "name": "tigr_elf",
   "description": "Parse ELF32 headers and program headers (little-endian): entry point and loadable (PT_LOAD) segments, for loading flat executables into emulated guest memory.",
+  "summary": "Parses ELF32 little-endian headers and PT_LOAD program segments to load flat executables into emulated guest memory.",
+  "domain": "data-formats",
+  "use_when": "Read entry point and loadable segments of ELF32 files; no ELF64, sections or dynamic linking.",
+  "keywords": ["elf", "elf32", "executable", "program headers", "pt_load", "segments", "loader"],
   "latest": "v0.2.0",
   "versions": {
     "v0.1.0": {

@@ -1,7 +1,7 @@
 from elf import PT_LOAD, EM_RISCV, parse_elf32
 
 # Hand-built minimal ELF32 little-endian file: one PT_LOAD segment carrying a tiny RV32I program
-# (the same `addi x1,x0,5 ; ebreak` sequence used in tigr-daomaidbt's own docs).
+# (the same `addi x1,x0,5 ; ebreak` sequence used in tigr_daomaidbt's own docs).
 program: list[u8] = bytearray(8)
 program.write_u32_le(0, 0x00500093)    # addi x1, x0, 5
 program.write_u32_le(4, 0x00100073)    # ebreak
